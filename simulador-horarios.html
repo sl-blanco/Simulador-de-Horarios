@@ -33,7 +33,7 @@ body{
 }
 
 aside{
-  width:340px;
+  width:var(--sw,340px);
   flex:none;
   background:var(--panel);
   border-right:1px solid var(--line);
@@ -401,10 +401,37 @@ main{
   z-index:3
 }
 
+#rz{
+  flex:none;
+  width:6px;
+  cursor:col-resize;
+  background:var(--line);
+  transition:background .15s;
+  touch-action:none
+}
+
+#rz:hover,#rz:focus-visible,#rz.drag{
+  background:var(--acc)
+}
+
+body.dragging{
+  user-select:none;
+  cursor:col-resize
+}
+
+body.collapsed aside,body.collapsed #rz{
+  display:none
+}
+
+#tg{
+  padding:4px 9px
+}
+
 @media(max-width:800px){
-  body{height:auto}.app{flex-direction:column;
-  height:auto;
-  min-height:100%}aside{width:100%;
+  #rz{display:none}
+  body{height:auto}
+  .app{flex-direction:column; height:auto; min-height:100%}
+  aside{width:100%;
   border-right:0;
   border-bottom:1px solid var(--line);
   overflow:visible}.wrap{overflow-x:auto}
@@ -421,8 +448,9 @@ main{
 <div id="msg" role="status"></div>
 <div id="list"></div>
 </aside>
+<div id="rz" role="separator" aria-orientation="vertical" aria-label="Redimensionar panel" tabindex="0"></div>
 <main>
-<div class="top"><span id="kpi"></span><span id="stat" class="stat"></span><div id="cfl"></div></div>
+<div class="top"><button id="tg" aria-label="Mostrar u ocultar panel" aria-expanded="true">☰</button> <span id="kpi"></span> <span id="stat" class="stat"></span><div id="cfl"></div></div>
 <div class="wrap"><div class="grid" id="grid"></div></div>
 </main>
 </div>
@@ -563,6 +591,23 @@ $('#file').onchange=e=>{
  r.onerror=()=>msg('No se pudo leer el archivo.',1);
  r.readAsText(f);
 };
+
+const rz=$('#rz'),tg=$('#tg'),PK='sim-panel',MINW=240;
+let pw=340,col=false;
+try{const p=JSON.parse(localStorage.getItem(PK));if(p){pw=+p.w||340;col=!!p.c}}catch(e){}
+const setW=v=>{pw=Math.max(MINW,Math.min(Math.min(640,innerWidth-200),Math.round(v)));document.documentElement.style.setProperty('--sw',pw+'px')};
+const applyCol=()=>{document.body.classList.toggle('collapsed',col);tg.setAttribute('aria-expanded',String(!col))};
+const keep=()=>{try{localStorage.setItem(PK,JSON.stringify({w:pw,c:col}))}catch(e){}};
+setW(pw);applyCol();
+tg.addEventListener('click',()=>{col=!col;applyCol();keep()});
+rz.addEventListener('pointerdown',e=>{rz.setPointerCapture(e.pointerId);rz.classList.add('drag');document.body.classList.add('dragging')});
+rz.addEventListener('pointermove',e=>{if(rz.hasPointerCapture(e.pointerId))setW(e.clientX)});
+const endDrag=()=>{rz.classList.remove('drag');document.body.classList.remove('dragging');keep()};
+rz.addEventListener('pointerup',endDrag);
+rz.addEventListener('pointercancel',endDrag);
+rz.addEventListener('dblclick',()=>{setW(340);keep()});
+rz.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setW(pw+(e.key==='ArrowRight'?20:-20));keep()}});
+
 renderSide();renderMain();
 })();
 
