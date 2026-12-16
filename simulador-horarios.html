@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de horarios by: Santiago Blanco</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0b0e;--panel:#13151a;--p2:#1b1e26;--line:#272b35;--tx:#f4f6fa;--mut:#9ba4b4;--ok:#3ddc97;--bad:#ff4d5e;--acc:#86dc1d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:flex;height:100%}
+aside{width:340px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px}
+h1{font-size:17px;margin:0 0 14px;letter-spacing:-.01em}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--mut)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--p2);border-radius:8px;padding:6px 10px}
+button:hover{border-color:#3d4352}button:disabled{opacity:.4;cursor:not-allowed}
+.pri{background:var(--acc);color:#0a0b0e;border-color:transparent;font-weight:600}
+input,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sub{background:var(--bg);border:1px solid var(--line);border-left:3px solid transparent;border-radius:10px;margin-bottom:8px;opacity:.72}
+.sub.act{border-left-color:var(--c);opacity:1}
+.sub header{display:flex;gap:6px;align-items:center;padding:8px}
+.clr{width:30px;height:30px;padding:2px;flex:none;cursor:pointer}
+.nm{flex:1;font-weight:600}
+.ic{padding:4px 8px;border:0;background:transparent;color:var(--mut)}
+.arm{color:#fff;background:var(--bad)}
+.chev{transition:transform .15s}.open .chev{transform:rotate(180deg)}
+.body{display:none;padding:0 8px 8px}.open .body{display:block}
+.opt{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px}.opt.on{background:var(--p2)}
+.rad{width:18px;height:18px;border-radius:50%;padding:0;flex:none;border:2px solid var(--mut);background:transparent}
+.on .rad{border-color:var(--c);background:radial-gradient(var(--c) 0 45%,transparent 50%)}
+.ol{flex:1;min-width:0}.ol b,.ol small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ol small{color:var(--mut);font-size:12px}
+.ed{margin:2px 6px 8px;padding:8px;background:var(--p2);border-radius:8px;display:grid;gap:6px}
+.ed input,.ed select{background:var(--bg)}
+.sl{display:flex;gap:4px}.sl input[type=time]{flex:1}.sl.bad input{border-color:var(--bad)}
+.add{width:100%;border-style:dashed;color:var(--mut);margin-top:4px}
+.mut{color:var(--mut)}
+.io{display:flex;gap:6px;margin-bottom:10px}.io button{flex:1;font-size:13px}.io button.arm{color:#fff;background:var(--bad)}
+#msg{font-size:12px;min-height:16px;margin-bottom:8px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+#kpi{font-weight:600}
+.stat{padding:4px 12px;border-radius:99px;font-weight:600}
+.stat.ok{color:var(--ok);background:rgba(61,220,151,.12)}.stat.bad{color:#fff;background:var(--bad)}
+#cfl{display:flex;flex-wrap:wrap;gap:6px;width:100%}#cfl:empty{display:none}
+#cfl span{font-size:12px;color:#ff8f9a;border:1px solid rgba(255,77,94,.5);border-radius:6px;padding:2px 8px}
+.wrap{flex:1;overflow:auto;padding:0 12px 16px}
+.grid{display:grid;grid-template-columns:52px repeat(6,minmax(112px,1fr));grid-template-rows:36px repeat(60,12px);min-width:760px}
+.dh{grid-row:1;position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line)}
+.hl{grid-column:1;font-size:11px;color:var(--mut);text-align:right;padding-right:8px;transform:translateY(-7px)}
+.cell{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell:nth-of-type(6n){border-right:1px solid var(--line)}
+.blk{margin-top:1px;margin-bottom:1px;border-radius:6px;padding:3px 6px;overflow:hidden;font-size:11px;line-height:1.25;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 38%,transparent);z-index:2}
+.blk b{display:block}.blk span{display:block;opacity:.85}
+.blk.bad{outline:2px solid var(--bad);outline-offset:-2px;background:repeating-linear-gradient(45deg,rgba(255,77,94,.45) 0 6px,rgba(255,77,94,.18) 6px 12px),color-mix(in srgb,var(--c) 38%,transparent);z-index:3}
+@media(max-width:800px){body{height:auto}.app{flex-direction:column;height:auto;min-height:100%}aside{width:100%;border-right:0;border-bottom:1px solid var(--line);overflow:visible}.wrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<h1>Simulador de horarios by: Santiago Blanco</h1>
+<div class="row"><span>Materias <b id="count"></b></span><button id="addS" class="pri">+ Materia</button></div>
+<div class="io"><button id="exp">⬇ Exportar JSON</button><button id="imp">⬆ Importar JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+</aside>
+<main>
+<div class="top"><span id="kpi"></span><span id="stat" class="stat"></span><div id="cfl"></div></div>
+<div class="wrap"><div class="grid" id="grid"></div></div>
+</main>
+</div>
+<script>
+(()=>{
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],D3=['Lun','Mar','Mié','Jue','Vie','Sáb'],H0=5,H1=19,KEY='simulador-horarios-v1',MAXS=100,MAXO=100;
+const PAL=['#7c9cff','#3ddc97','#ffb454','#ff7ab6','#5fd4e8','#b48cff','#ffd84d','#ff8a65','#8bd450','#e57cff'];
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const tm=s=>{const[a,b]=String(s).split(':').map(Number);return a*60+b};
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const newOpt=n=>({id:uid(),label:'Grupo '+n,slots:[{d:0,s:'08:00',e:'10:00'}]});
+function seed(){
+ const o=(l,...s)=>({id:uid(),label:l,slots:s.map(([d,a,b])=>({d,s:a,e:b}))});
+ const a1=o('Grupo A',[0,'08:00','10:00'],[2,'08:00','10:00']),a2=o('Grupo B',[1,'10:00','12:00'],[3,'10:00','12:00']);
+ const b1=o('Grupo 1',[0,'10:30','12:30'],[4,'08:00','10:00']),b2=o('Grupo 2',[2,'14:00','16:00'],[4,'14:00','16:00']);
+ return[{id:uid(),name:'Cálculo I',color:PAL[0],open:true,active:a1.id,options:[a1,a2]},
+  {id:uid(),name:'Física I',color:PAL[1],open:false,active:b1.id,options:[b1,b2]}];
+}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r)&&r.every(s=>s&&Array.isArray(s.options)))return r}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),editing=null,armed=null;
+
+const sum=o=>o.slots.length?o.slots.map(x=>D3[x.d]+' '+x.s+'–'+x.e).join(' · '):'Sin franjas';
+function optHTML(s,o){
+ const on=s.active===o.id,k='o'+o.id;
+ return `<div class="ow" data-o="${o.id}"><div class="opt${on?' on':''}"><button class="rad" data-a="pick" role="radio" aria-checked="${on}" aria-label="Activar opción"></button>
+ <div class="ol"><b>${esc(o.label)||'Sin nombre'}</b><small>${esc(sum(o))}</small></div>
+ <button class="ic" data-a="edit" aria-label="Editar">✎</button><button class="ic${armed===k?' arm':''}" data-a="delO" aria-label="Eliminar">${armed===k?'¿Borrar?':'✕'}</button></div>
+ ${editing===o.id?`<div class="ed"><input data-a="olabel" value="${esc(o.label)}" maxlength="40" placeholder="Nombre del grupo">${o.slots.map((x,i)=>`<div class="sl${tm(x.e)<=tm(x.s)?' bad':''}" data-i="${i}"><select data-a="sd">${D3.map((d,j)=>`<option value="${j}"${j===x.d?' selected':''}>${d}</option>`).join('')}</select><input type="time" step="900" data-a="ss" value="${x.s}"><input type="time" step="900" data-a="se" value="${x.e}"><button class="ic" data-a="delSl" aria-label="Quitar franja">✕</button></div>`).join('')}<button class="add" data-a="addSl">+ Franja horaria</button></div>`:''}</div>`;
+}
+function renderSide(){
+ $('#count').textContent=S.length+'/'+MAXS;
+ $('#addS').disabled=S.length>=MAXS;
+ $('#list').innerHTML=S.length?S.map(s=>{
+  const on=s.options.some(o=>o.id===s.active),k='s'+s.id;
+  return `<section class="sub${s.open?' open':''}${on?' act':''}" data-s="${s.id}" style="--c:${s.color}">
+  <header><input type="color" class="clr" data-a="color" value="${s.color}" aria-label="Color">
+  <input class="nm" data-a="name" value="${esc(s.name)}" maxlength="40" aria-label="Nombre de la materia">
+  <button class="ic chev" data-a="toggle" aria-label="Desplegar">▾</button>
+  <button class="ic${armed===k?' arm':''}" data-a="delS" aria-label="Eliminar materia">${armed===k?'¿Borrar?':'✕'}</button></header>
+  <div class="body">${s.options.map(o=>optHTML(s,o)).join('')}<button class="add" data-a="addO"${s.options.length>=MAXO?' disabled':''}>+ Opción horaria (${s.options.length}/${MAXO})</button></div></section>`;
+ }).join(''):'<p class="mut">Aún no hay materias. Crea la primera con “+ Materia”.</p>';
+}
+function renderMain(){
+ const it=[];
+ S.forEach(s=>{const o=s.options.find(o=>o.id===s.active);if(o)o.slots.forEach(x=>{const a=tm(x.s),b=tm(x.e);if(b>a)it.push({s,o,d:x.d,a,b})})});
+ const ov=(p,q)=>p!==q&&p.s!==q.s&&p.d===q.d&&p.a<q.b&&q.a<p.b;
+ const cf=[];it.forEach((p,i)=>it.slice(i+1).forEach(q=>{if(ov(p,q))cf.push([p,q])}));
+ const bad=new Set(cf.flat());
+ let h='<div class="dh" style="grid-column:1"></div>'+DAYS.map((d,i)=>`<div class="dh" style="grid-column:${i+2}">${d}</div>`).join('');
+ for(let r=H0;r<H1;r++){const row=2+(r-H0)*4;
+  h+=`<div class="hl" style="grid-row:${row}/span 4">${String(r).padStart(2,'0')}:00</div>`+DAYS.map((_,d)=>`<div class="cell" style="grid-column:${d+2};grid-row:${row}/span 4"></div>`).join('');}
+ it.forEach(p=>{
+  const g=it.filter(q=>q===p||ov(p,q)),n=g.length,k=g.indexOf(p);
+  const r1=Math.round((Math.max(p.a,H0*60)-H0*60)/15)+2,r2=Math.round((Math.min(p.b,H1*60)-H0*60)/15)+2;
+  if(r2<=r1)return;
+  h+=`<div class="blk${bad.has(p)?' bad':''}" style="--c:${p.s.color};grid-column:${p.d+2};grid-row:${r1}/${r2};margin-left:calc(${k}*100%/${n} + 1px);width:calc(100%/${n} - 2px)" title="${esc(p.s.name)} · ${esc(p.o.label)} · ${fmt(p.a)}–${fmt(p.b)}"><b>${esc(p.s.name)}</b><span>${esc(p.o.label)}</span><span>${fmt(p.a)}–${fmt(p.b)}</span></div>`;
+ });
+ $('#grid').innerHTML=h;
+ const n=S.filter(s=>s.options.some(o=>o.id===s.active)).length;
+ $('#kpi').textContent=n+(n===1?' materia activa':' materias activas');
+ const st=$('#stat');st.className='stat '+(cf.length?'bad':'ok');
+ st.textContent=cf.length?'⚠ '+cf.length+(cf.length>1?' conflictos de horario':' conflicto de horario'):'✓ Sin conflictos';
+ $('#cfl').innerHTML=cf.map(([p,q])=>`<span>${esc(p.s.name)} × ${esc(q.s.name)} · ${D3[p.d]} ${fmt(Math.max(p.a,q.a))}–${fmt(Math.min(p.b,q.b))}</span>`).join('');
+}
+function ctx(t){
+ const se=t.closest('[data-s]'),s=se&&S.find(x=>x.id===se.dataset.s),oe=t.closest('[data-o]'),o=s&&oe&&s.options.find(x=>x.id===oe.dataset.o),ie=t.closest('[data-i]');
+ return{se,s,oe,o,i:ie?+ie.dataset.i:-1,ie};
+}
+const list=$('#list');
+list.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const{s,o,i}=ctx(b),a=b.dataset.a;let key=null;
+ if(a==='toggle')s.open=!s.open;
+ else if(a==='delS'){if(armed==='s'+s.id){S=S.filter(x=>x!==s);}else key='s'+s.id}
+ else if(a==='pick')s.active=s.active===o.id?null:o.id;
+ else if(a==='edit')editing=editing===o.id?null:o.id;
+ else if(a==='delO'){if(armed==='o'+o.id){s.options=s.options.filter(x=>x!==o);if(s.active===o.id)s.active=null}else key='o'+o.id}
+ else if(a==='addO'){if(s.options.length<MAXO){const n=newOpt(s.options.length+1);s.options.push(n);editing=n.id}}
+ else if(a==='addSl')o.slots.push({d:0,s:'08:00',e:'10:00'});
+ else if(a==='delSl')o.slots.splice(i,1);
+ armed=key;save();renderSide();renderMain();
+});
+list.addEventListener('input',e=>{
+ const t=e.target,a=t.dataset.a;if(!a)return;
+ const{se,s,oe,o,i,ie}=ctx(t);
+ if(a==='name')s.name=t.value;
+ else if(a==='color'){s.color=t.value;se.style.setProperty('--c',t.value)}
+ else if(a==='olabel'){o.label=t.value;oe.querySelector('.ol b').textContent=t.value||'Sin nombre'}
+ else if(a==='sd'||a==='ss'||a==='se'){
+  if(!t.value)return;const x=o.slots[i];
+  if(a==='sd')x.d=+t.value;if(a==='ss')x.s=t.value;if(a==='se')x.e=t.value;
+  ie.classList.toggle('bad',tm(x.e)<=tm(x.s));
+  oe.querySelector('.ol small').textContent=sum(o);
+ }else return;
+ save();renderMain();
+});
+$('#addS').onclick=()=>{
+ if(S.length>=MAXS)return;
+ const o=newOpt(1);
+ S.push({id:uid(),name:'Materia '+(S.length+1),color:PAL[S.length%PAL.length],open:true,active:o.id,options:[o]});
+ armed=null;save();renderSide();renderMain();
+};
+const msg=(t,bad)=>{const m=$('#msg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)'};
+const okD=v=>Number.isInteger(v)&&v>=0&&v<=5,okT=v=>typeof v==='string'&&/^\d{2}:\d{2}$/.test(v);
+function clean(raw){
+ const arr=Array.isArray(raw)?raw:raw&&raw.materias;
+ if(!Array.isArray(arr))throw new Error('formato');
+ return arr.filter(s=>s&&typeof s==='object').slice(0,MAXS).map(s=>{
+  const opts=(Array.isArray(s.options)?s.options:[]).filter(o=>o&&typeof o==='object').slice(0,MAXO).map(o=>({id:uid(),old:o.id,label:String(o.label||'').slice(0,40),slots:(Array.isArray(o.slots)?o.slots:[]).filter(x=>x&&okD(x.d)&&okT(x.s)&&okT(x.e)).map(x=>({d:x.d,s:x.s,e:x.e}))}));
+  const act=opts.find(o=>o.old!==undefined&&o.old===s.active);
+  opts.forEach(o=>delete o.old);
+  return{id:uid(),name:String(s.name||'Materia').slice(0,40),color:/^#[0-9a-f]{6}$/i.test(s.color)?s.color:PAL[0],open:false,active:act?act.id:null,options:opts};
+ });
+}
+let DL=null;
+if(window.claude)window.claude.use('downloads').then(d=>{DL=d},()=>{});
+$('#exp').onclick=()=>{
+ const data=JSON.stringify({app:'simulador-horarios',version:1,materias:S},null,2);
+ if(DL){DL.save({filename:'horarios.json',data}).then(()=>msg('Archivo exportado.'),e=>msg(e&&e.code==='declined'?'Exportación cancelada.':'No se pudo exportar el archivo.',1));return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='horarios.json';document.body.appendChild(a);a.click();a.remove();msg('Archivo exportado.')}catch(e){msg('No se pudo exportar el archivo.',1)}
+};
+const ib=$('#imp');let ai=0;
+const rst=()=>{ai=0;ib.textContent='⬆ Importar JSON';ib.classList.remove('arm')};
+ib.onclick=()=>{
+ if(S.length&&!ai){ai=1;ib.textContent='¿Reemplazar todo?';ib.classList.add('arm');setTimeout(rst,4000);return}
+ rst();$('#file').click();
+};
+$('#file').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>2e6)return msg('El archivo es demasiado grande.',1);
+ const r=new FileReader();
+ r.onload=()=>{try{const n=clean(JSON.parse(r.result));if(n[0])n[0].open=true;S=n;editing=null;armed=null;save();renderSide();renderMain();msg('Importadas '+n.length+(n.length===1?' materia.':' materias.'))}catch(x){msg('El archivo no tiene un formato válido.',1)}};
+ r.onerror=()=>msg('No se pudo leer el archivo.',1);
+ r.readAsText(f);
+};
+renderSide();renderMain();
+})();
+</script>
+</body>
+</html>
