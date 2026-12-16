@@ -27,6 +27,6 @@ Aplicación web interactiva para armar, probar y comparar horarios académicos d
 3. Selecciona qué opción probar en cada materia y revisa el calendario superior para comprobar si hay cruces de horario.
 4. Usa **Exportar JSON** o **Importar JSON** para respaldar o cargar tus horarios.
 
-### Nota Importante
+## Nota Importante
 
 *Desarrollado con asistencia de IA*
