@@ -2,6 +2,8 @@
 
 Aplicación web interactiva para armar, probar y comparar horarios académicos de lunes a sábado.
 
+🔗 **Pruébela en línea:** https://sl-blanco.github.io/Simulador-de-Horarios/
+
 ## Características
 
 * **Gestión de materias y grupos**
@@ -25,17 +27,21 @@ Aplicación web interactiva para armar, probar y comparar horarios académicos d
 
 ## Uso
 
-Solo necesita un navegador moderno (Chrome, Edge, Firefox o Safari). No hay que instalar nada:
+Solo necesita un navegador moderno (Chrome, Edge, Firefox o Safari). No hay que instalar nada.
 
-1. En la página del repositorio, pulse el botón verde **`<> Code`** y elija **Download ZIP**.
-2. Descomprima el archivo (clic derecho → **Extraer todo...**). No lo abra desde dentro del ZIP.
-3. Abra la carpeta y haga doble clic en `simulador-horarios.html`: se abrirá en su navegador.
-4. Pulse **+ Materia**, póngale nombre y color, y despliéguela con `▾`.
-5. Dentro de la materia pulse **+ Opción horaria** (un grupo), edítela con `✎` y agregue sus días y horas con **+ Franja horaria**.
-6. Active con el círculo la opción que quiere probar: aparecerá en el calendario. Si hay cruces, se marcan en rojo.
-7. Pulse **Descargar Imagen** para guardar su horario, o **Exportar JSON** para tener un respaldo (se recupera con **Importar JSON**).
+### 1. Abrir el simulador
 
-> Sus datos se guardan en el navegador y dispositivo que utilice. Exporte el JSON si desea conservarlos o pasarlos a otro equipo.
+* **En línea (recomendado):** ingrese a https://sl-blanco.github.io/Simulador-de-Horarios/. No requiere descargar nada y siempre muestra la versión más reciente.
+* **Sin conexión:** en la página del repositorio, pulse el botón verde **`<> Code`** y elija **Download ZIP**. Descomprima el archivo (clic derecho → **Extraer todo...**) y haga doble clic en `index.html`. No lo abra desde dentro del ZIP.
+
+### 2. Armar su horario
+
+1. Pulse **+ Materia**, póngale nombre y color, y despliéguela con `▾`.
+2. Dentro de la materia pulse **+ Opción horaria** (un grupo), edítela con `✎` y agregue sus días y horas con **+ Franja horaria**.
+3. Active con el círculo la opción que quiere probar: aparecerá en el calendario. Si hay cruces, se marcan en rojo.
+4. Pulse **Descargar Imagen** para guardar su horario, o **Exportar JSON** para tener un respaldo (se recupera con **Importar JSON**).
+
+> Sus datos se guardan en el navegador y dispositivo que utilice, y no se comparten entre la versión en línea y la descargada. Exporte el JSON si desea conservarlos o pasarlos a otro equipo.
 
 ## Nota Importante
 
